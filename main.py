@@ -1,28 +1,60 @@
 #!/usr/bin/env python3
-"""Adulthood, Reviewed in One Sentence - make.fun entry (Akun 1).
+"""One-sentence review of adulthood -- make.fun entry (Akun 1).
 
-Writes a single one-sentence product review of being an adult to
-/output/entry.txt (or $MAKEFUN_OUTPUT_DIR/entry.txt).
+Builds the entry from its review parts and drops the finished
+sentence into entry.txt under $MAKEFUN_OUTPUT_DIR (or /output).
 
-The entry follows the winning one-liner formula: a store-review voice
-("One star: ..."), one concrete universal adult truth (bills, a sore
-back, getting excited about a good night's sleep), and a twist at the
-end (adulthood promised freedom, delivered chores and invoices).
+Voice: a one-star store review of being a grown-up. The promise was
+freedom; the delivery is invoices, aches, and the small joy of
+sleeping well.
 """
 
 import os
+from pathlib import Path
 
-ENTRY = "One star: adulthood promised freedom, but it's just bills, a sore back, and getting excited about a good night's sleep."
+
+class SentenceReview:
+    """Assembles one review sentence from its labelled parts."""
+
+    def __init__(self):
+        self.verdict = "One star"
+        self.promise = "adulthood promised freedom"
+        self.letdowns = [
+            "but it's just bills",
+            "a sore back",
+            "and getting excited about a good night's sleep",
+        ]
+
+    def compose(self):
+        head = f"{self.verdict}: {self.promise}"
+        tail = ", ".join(self.letdowns)
+        return f"{head}, {tail}."
 
 
-def main():
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
-    os.makedirs(out_dir, exist_ok=True)
-    path = os.path.join(out_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(ENTRY)
-    os.chmod(path, 0o644)
+class EntryWriter:
+    """Writes the composed sentence to entry.txt, world-readable."""
+
+    def __init__(self, review):
+        self.review = review
+
+    def destination(self):
+        base = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
+        folder = Path(base)
+        folder.mkdir(parents=True, exist_ok=True)
+        return folder / "entry.txt"
+
+    def run(self):
+        target = self.destination()
+        target.write_text(self.review.compose(), encoding="utf-8")
+        os.chmod(target, 0o644)
+        return target
+
+
+def build_entry():
+    review = SentenceReview()
+    writer = EntryWriter(review)
+    return writer.run()
 
 
 if __name__ == "__main__":
-    main()
+    build_entry()
